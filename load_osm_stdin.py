@@ -3,7 +3,7 @@
 import psycopg2
 import psycopg2.errorcodes
 import sqlalchemy
-from sqlalchemy import create_engine, insert
+from sqlalchemy import create_engine, insert, text
 from sqlalchemy import Table, MetaData
 import time
 import sys, os
@@ -108,12 +108,12 @@ def setup_db():
     );
     """
     logging.info("Creating osm table")
-    conn.execute(sql)
+    conn.execute(text(sql))
 
     # Create the spatial index
     sql = "CREATE INDEX IF NOT EXISTS osm_geo_idx ON osm USING GIST(ref_point);"
     logging.info("Creating index on ref_point")
-    conn.execute(sql)
+    conn.execute(text(sql))
 
     # Table of positions for the user
     sql = """
@@ -129,13 +129,13 @@ def setup_db():
     );
     """
     logging.info("Creating tourist_locations table")
-    conn.execute(sql)
+    conn.execute(text(sql))
 
     # Populate that with some potential tourist locations
-    sql = "INSERT INTO tourist_locations (name, lat, lon) VALUES (%s, %s, %s);"
+    sql = "INSERT INTO tourist_locations (name, lat, lon) VALUES (:name, :lat, :lon);"
     logging.info("Populating tourist_locations table")
     for s in sites:
-      conn.execute(sql, (s["name"], s["lat"], s["lon"]))
+      conn.execute(text(sql), {"name": s["name"], "lat": s["lat"], "lon": s["lon"]})
 
 rows = []
 llre = re.compile(r"^-?\d+\.\d+$")

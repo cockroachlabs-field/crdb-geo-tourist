@@ -6,5 +6,5 @@ waitress
 python-geohash
 Geohash
 flask-cors
-sqlalchemy<2.0
+sqlalchemy>=2.0.59
 sqlalchemy-cockroachdb
